@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { pickNextAttack } from './AttackPicker';
 import { Boss, BOSS_IMAGE_TEXTURE } from './Boss';
 import { DodgeArena } from './DodgeArena';
 import { Effects } from './Effects';
@@ -247,14 +248,13 @@ export class GameScene extends Phaser.Scene {
     this.effects.ring(BATTLE_CENTER_X, BATTLE_CENTER_Y, COLORS.projectile, attack.type === 'dodge' ? attack.arenaSize : 120);
   }
 
-  /** Первая атака — обучение щиту, дальше случайная из открытых, без повтора подряд. */
+  /** Порядок атак — «колодой»: каждая новая сразу, потом без перекосов (AttackPicker.ts). */
   private pickAttackIndex(): number {
-    if (this.gameState.turn === 0) return 0;
-    const available = PHASES.map((attack, index) => ({ attack, index })).filter(
-      ({ attack, index }) =>
-        attack.unlockTurn <= this.gameState.turn && index !== this.gameState.phaseIndex,
-    );
-    return available[Phaser.Math.Between(0, available.length - 1)].index;
+    const { turn, attackHistory, attackBag } = this.gameState;
+    const pick = pickNextAttack(PHASES, turn, attackHistory, attackBag);
+    this.gameState.attackBag = pick.bag;
+    this.gameState.attackHistory.push(pick.index);
+    return pick.index;
   }
 
   /** Возвращает true, если попадание закончило игру. */

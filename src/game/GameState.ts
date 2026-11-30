@@ -14,6 +14,10 @@ export interface GameState {
   turn: number;
   /** Индекс текущей атаки в PHASES. */
   phaseIndex: number;
+  /** Все сыгранные атаки по порядку — для выбора следующей. */
+  attackHistory: number[];
+  /** Колода оставшихся атак (см. AttackPicker.ts). */
+  attackBag: number[];
   /** Сколько длится текущая атака (без пауз и реплик). */
   attackElapsedMs: number;
   warningTimerMs: number;
@@ -31,6 +35,8 @@ export function createInitialGameState(): GameState {
     score: 0,
     turn: 0,
     phaseIndex: 0,
+    attackHistory: [],
+    attackBag: [],
     attackElapsedMs: 0,
     warningTimerMs: 0,
     turnResultMs: 0,

@@ -42,6 +42,7 @@ flowchart TD
     Scene --> Arena[src/game/DodgeArena.ts]
     Scene --> Spears[src/game/SpearTexture.ts]
     Scene --> Effects[src/game/Effects.ts]
+    Scene --> Picker[src/game/AttackPicker.ts]
     Scene --> Texts[src/game/texts.ts]
     Config --> Texts
     Boss --> Sprite[src/game/BossSprite.ts]
@@ -83,6 +84,7 @@ flowchart TD
 | `src/game/GameScene.ts` | Цикл ходов, выбор атаки, ввод, урон, концовки | Правила боя |
 | `src/game/GameState.ts` | Режимы и изменяемые данные одного боя | Новые игровые данные/режимы |
 | `src/game/GameStateMachine.ts` | Разрешённые переходы, пауза и возврат из паузы | Правила переходов режимов |
+| `src/game/AttackPicker.ts` | Порядок атак «колодой»: новые сразу, без повторов и без 3 атак одного типа подряд | Порядок атак |
 | `src/game/texts.ts` | Все строки игры; случайный выбор фраз `pickRandom` | Любой текст |
 | `src/game/Boss.ts` | Спрайт босса, HP, облачко реплик с печатью по буквам, анимации урона и поражения | Поведение и HP босса |
 | `src/game/BossSprite.ts` | Пиксельный рисунок босса строками символов + палитра | Внешний вид босса |
@@ -100,9 +102,10 @@ flowchart TD
    Урон: от `FIGHT_MIN_DAMAGE` до `FIGHT_MAX_DAMAGE`, растёт с квадратом
    точности; точность ≥ `FIGHT_PERFECT_ACCURACY` — максимальный урон.
    Не нажал — промах. В начале каждого хода (кроме первого) +`HEAL_PER_TURN` HP.
-2. Если у босса 0 HP — `victory`. Иначе выбирается атака: первая всегда
-   `PHASES[0]`, дальше — случайная среди атак с `unlockTurn <= turn`,
-   без повтора предыдущей.
+2. Если у босса 0 HP — `victory`. Иначе `AttackPicker` выбирает атаку:
+   первая всегда `PHASES[0]`; атака выпадает сразу в тот ход, когда
+   открывается (`unlockTurn`); дальше — перетасованная колода открытых атак
+   (без обучающей), без повтора подряд и не больше 2 атак одного типа подряд.
 3. **Реплика** (`warning`): босс говорит `line` в облачке, игрок уже может двигаться
    или поворачивать щит, копья ещё не появляются.
 4. **Атака** (`playing`) длится `durationMs`. Тип `shield` — `ProjectileSystem`,

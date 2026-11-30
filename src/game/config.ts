@@ -62,9 +62,9 @@ export interface DodgePhaseConfig extends AttackBase {
 export type PhaseConfig = ShieldPhaseConfig | DodgePhaseConfig;
 
 /**
- * Пул атак босса. Первая атака всегда PHASES[0] (обучение щиту),
- * дальше атака выбирается случайно среди открытых по unlockTurn,
- * без повтора предыдущей.
+ * Пул атак босса. Порядок выбора — в AttackPicker.ts:
+ * первая атака всегда PHASES[0] (обучение щиту), каждая новая атака выпадает
+ * в тот ход, когда открывается (unlockTurn), дальше — перетасованной колодой.
  */
 export const PHASES: readonly PhaseConfig[] = [
   {
@@ -83,7 +83,7 @@ export const PHASES: readonly PhaseConfig[] = [
   {
     type: 'shield',
     ...TEXTS.attacks.allSides,
-    unlockTurn: 1,
+    unlockTurn: 2,
     durationMs: 16000,
     speedMult: 1.05,
     arrivalGapMs: 480,
@@ -108,7 +108,7 @@ export const PHASES: readonly PhaseConfig[] = [
   {
     type: 'shield',
     ...TEXTS.attacks.tricksters,
-    unlockTurn: 2,
+    unlockTurn: 3,
     durationMs: 16000,
     speedMult: 1.05,
     arrivalGapMs: 520,
@@ -121,7 +121,7 @@ export const PHASES: readonly PhaseConfig[] = [
   {
     type: 'dodge',
     ...TEXTS.attacks.encircle,
-    unlockTurn: 3,
+    unlockTurn: 4,
     durationMs: 15000,
     pattern: 'encircle',
     arenaSize: 270,
