@@ -1,14 +1,22 @@
 import type { GameMode, GameState } from './GameState';
 
+type ResumableMode = 'playerTurn' | 'warning' | 'playing';
+
 const ALLOWED_TRANSITIONS: Record<GameMode, readonly GameMode[]> = {
-  playing: ['paused', 'warning', 'gameOver'],
+  playerTurn: ['paused', 'warning', 'victory'],
   warning: ['paused', 'playing', 'gameOver'],
-  paused: ['playing', 'warning', 'gameOver'],
+  playing: ['paused', 'playerTurn', 'gameOver'],
+  paused: ['playerTurn', 'warning', 'playing', 'gameOver'],
   gameOver: [],
+  victory: [],
 };
 
+function isResumable(mode: GameMode): mode is ResumableMode {
+  return mode === 'playerTurn' || mode === 'warning' || mode === 'playing';
+}
+
 export class GameStateMachine {
-  private resumeMode: 'playing' | 'warning' | undefined;
+  private resumeMode: ResumableMode | undefined;
 
   constructor(private readonly state: GameState) {}
 
@@ -17,11 +25,12 @@ export class GameStateMachine {
   }
 
   pause(): void {
-    if (this.mode !== 'playing' && this.mode !== 'warning') {
-      throw new Error(`Cannot pause while the game is ${this.mode}`);
+    const mode = this.mode;
+    if (!isResumable(mode)) {
+      throw new Error(`Cannot pause while the game is ${mode}`);
     }
 
-    this.resumeMode = this.mode;
+    this.resumeMode = mode;
     this.transitionTo('paused');
   }
 
@@ -35,12 +44,23 @@ export class GameStateMachine {
     this.resumeMode = undefined;
   }
 
+  /** Ход игрока закончился — босс произносит реплику перед атакой. */
   beginWarning(): void {
     this.transitionTo('warning');
   }
 
   finishWarning(): void {
     this.transitionTo('playing');
+  }
+
+  /** Атака босса закончилась — ход игрока. */
+  beginPlayerTurn(): void {
+    this.transitionTo('playerTurn');
+  }
+
+  win(): void {
+    this.transitionTo('victory');
+    this.resumeMode = undefined;
   }
 
   endGame(): void {
